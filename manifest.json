@@ -1,0 +1,12 @@
+{
+"name":"MARHAV IA — Maison familiale",
+"short_name":"MARHAV IA",
+"description":"Une maison plus sûre, une famille plus sereine.",
+"start_url":"./",
+"scope":"./",
+"display":"standalone",
+"orientation":"portrait",
+"background_color":"#07172b",
+"theme_color":"#102b48",
+"icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
