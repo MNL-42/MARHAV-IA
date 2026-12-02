@@ -12,7 +12,7 @@ Matériel : une carte ESP32 DevKit, trois LED, trois résistances de 220 à 330 
 - Chaque LED doit avoir sa propre résistance.
 
 ### Installer le programme
-1. Ouvrez `firmware/esp32_marhav.ino` dans Arduino IDE.
+1. Ouvrez `firmware/esp32_marhav.ino` dans Arduino IDE sur un ordinateur. Depuis Android uniquement, l’envoi du programme dépend de la compatibilité de votre téléphone, du câble OTG, du pilote USB-série et de l’application de téléversement ESP32 utilisée. Si l’application ne reconnaît pas la carte, faites le téléversement une fois sur un ordinateur de l’école ou d’un atelier.
 2. Sélectionnez votre carte ESP32 DevKit et le port USB correspondant.
 3. Remplacez `VOTRE_WIFI` et `VOTRE_MOT_DE_PASSE` par les identifiants du réseau Wi-Fi de la maison.
 4. Téléversez le programme.
