@@ -37,6 +37,31 @@
  ['#micMain','#voiceStart','#chatMic'].forEach(s=>$(s)?.addEventListener('click',toggleVoice));
  $('#chatForm')?.addEventListener('submit',e=>{e.preventDefault();const i=$('#chatInput'),q=i.value.trim();if(q){i.value='';send(q,false);}});
  $('#connectionBtn')?.addEventListener('click',()=>showPage('parametres'));
+ const fullscreenButton=$('#fullscreenBtn');
+ async function toggleFullscreen(){
+   try{
+     if(document.fullscreenElement||document.webkitFullscreenElement){
+       if(document.exitFullscreen) await document.exitFullscreen();
+       else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+     }else{
+       const target=document.documentElement;
+       if(target.requestFullscreen) await target.requestFullscreen();
+       else if(target.webkitRequestFullscreen) target.webkitRequestFullscreen();
+       else { toast('Le plein écran n’est pas pris en charge par ce navigateur.'); return; }
+     }
+   }catch(error){toast('Le navigateur a refusé le plein écran. Essayez depuis le menu du navigateur.');}
+ }
+ function updateFullscreenButton(){
+   const active=!!(document.fullscreenElement||document.webkitFullscreenElement);
+   document.body.classList.toggle('is-fullscreen',active);
+   if(fullscreenButton){
+     fullscreenButton.setAttribute('aria-label',active?'Quitter le plein écran':'Passer en plein écran');
+     fullscreenButton.title=active?'Quitter le plein écran':'Passer en plein écran';
+   }
+ }
+ fullscreenButton?.addEventListener('click',toggleFullscreen);
+ document.addEventListener('fullscreenchange',updateFullscreenButton);
+ document.addEventListener('webkitfullscreenchange',updateFullscreenButton);
  $('#shareApp')?.addEventListener('click',async()=>{try{if(navigator.share)await navigator.share({title:'MARHAV IA',url:location.href});else await navigator.clipboard.writeText(location.href);}catch{}});
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;});
  $('#installApp')?.addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;});
