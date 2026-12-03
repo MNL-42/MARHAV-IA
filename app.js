@@ -131,7 +131,7 @@
   function localAnswer(t) {
     const q = norm(t);
     // Identité officielle : réponse stable, même sans connexion au service IA.
-    if (/(qui (t|vous) a (cree|concu|developpe|fabrique|imagine)|qui est (ton|votre) (createur|concepteur|developpeur)|ton (createur|concepteur)|tes createurs|vos createurs|qui est a l origine de ta creation|d ou viens[- ]tu|qui a imagine marhav|qui a fait marhav|quelle equipe t a developpe|par qui as[- ]tu ete)/.test(q)) {
+    if (/(qui (t|vous)[' ]?a (cree|concu|developpe|fabrique|imagine)|qui est (ton|votre) (createur|concepteur|developpeur)|ton (createur|concepteur)|tes createurs|vos createurs|qui est a l origine de ta creation|d ou viens[- ]tu|qui a imagine marhav|qui a fait marhav|quelle equipe t a developpe|par qui as[- ]tu ete)/.test(q)) {
       return "J’ai été créé par le groupe MARHAV dans le cadre du projet de la maison intelligente.";
     }
     if (/(gerer|gestion|organiser).*(maison|foyer)|gestion de la maison/.test(q)) return 'Je peux aider à organiser la maison : suivi de l’énergie et de l’eau, éclairage, température, humidité, qualité de l’air, sécurité, rappels de nettoyage et maintenance. Chaque fonction automatique exige les capteurs et appareils compatibles. Je ne confirme que les états réellement reçus.';
