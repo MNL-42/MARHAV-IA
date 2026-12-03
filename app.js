@@ -131,12 +131,19 @@
   function localAnswer(t) {
     const q = norm(t);
     // Identité officielle : réponse stable, même sans connexion au service IA.
-    if (/(qui (t|vous) a (cree|concu|developpe|fabrique)|qui est (ton|votre) createur|ton createur|tes createurs|vos createurs|qui est a l origine de ta creation|d ou viens[- ]tu|qui a imagine marhav|qui a fait marhav)/.test(q)) {
-      return "J’ai été conçu et développé par le groupe Debogiteb, dans le cadre du projet MARHAV IA : une maison intelligente pensée pour accompagner la famille, faciliter le quotidien et renforcer la sécurité du foyer.";
+    if (/(qui (t|vous) a (cree|concu|developpe|fabrique|imagine)|qui est (ton|votre) (createur|concepteur|developpeur)|ton (createur|concepteur)|tes createurs|vos createurs|qui est a l origine de ta creation|d ou viens[- ]tu|qui a imagine marhav|qui a fait marhav|quelle equipe t a developpe|par qui as[- ]tu ete)/.test(q)) {
+      return "J’ai été créé par le groupe MARHAV dans le cadre du projet de la maison intelligente.";
     }
+    if (/(gerer|gestion|organiser).*(maison|foyer)|gestion de la maison/.test(q)) return 'Je peux aider à organiser la maison : suivi de l’énergie et de l’eau, éclairage, température, humidité, qualité de l’air, sécurité, rappels de nettoyage et maintenance. Chaque fonction automatique exige les capteurs et appareils compatibles. Je ne confirme que les états réellement reçus.';
+    if (/(arduino|esp32|carte electronique|microcontroleur).*(connect|lier|brancher|communiquer)|comment.*(connecter|relier).*(arduino|esp32)/.test(q)) return 'Pour MARHAV IA, l’ESP32 peut se connecter par Bluetooth depuis l’onglet Connexion, par Wi-Fi local avec son adresse IP, ou par MQTT via Internet. Un Arduino Uno/Nano classique n’a généralement pas de connexion sans fil intégrée : il lui faut un module compatible ou une passerelle ESP32. Le programme de la carte doit respecter le protocole MARHAV : PIN et commande en entrée, puis états et mesures en retour. Commencez par des essais basse tension avec un adulte compétent ; les branchements secteur et relais de puissance doivent être confiés à un électricien.';
+    if (/(econom|electric|energie|consommation).*(maison|courant|appareil)|economiser.*energie/.test(q)) return 'MARHAV peut aider à repérer les lumières oubliées, proposer des horaires, utiliser la détection de présence et suivre la consommation avec un capteur adapté. Les économies doivent être calculées à partir de mesures réelles.';
+    if (/(fuite|eau).*(detect|surveill|alerte)|detect.*fuite/.test(q)) return 'La détection de fuite nécessite un détecteur d’eau relié à l’ESP32. Une fermeture automatique nécessite aussi une vanne motorisée compatible et une installation professionnelle.';
+    if (/(temperature|humidite|qualite de l air|air interieur)/.test(q)) return 'Des capteurs adaptés peuvent mesurer température, humidité, luminosité ou qualité de l’air/CO₂. Sans capteur connecté, je ne connais pas les conditions réelles de la pièce.';
+    if (/(porte|fenetre|presence|mouvement|intrusion)/.test(q)) return 'Des capteurs d’ouverture et de présence peuvent transmettre les événements à MARHAV IA. Je peux afficher les états reçus, mais ces capteurs ne remplacent pas la vigilance des habitants ni une sécurité physique adaptée.';
+    if (/(entretien|maintenance|nettoyage|tache menagere)/.test(q)) return 'Je peux aider à planifier le nettoyage, la vérification des détecteurs, le contrôle des piles, l’entretien des filtres et la maintenance. Utilise les rappels pour programmer chaque tâche.';
     const rem = q.match(/rappel\w*.*?dans (\d+) ?(min|heure)/);
     if (rem) { addReminder(t, Date.now() + rem[1] * (rem[2] === 'min' ? 60000 : 3600000)); return `C’est noté : rappel dans ${rem[1]} ${rem[2] === 'min' ? 'minute(s)' : 'heure(s)'}. Gardez l’application ouverte.`; }
-    if (/(competence|que (sais|peux)[- ]tu|capacite|presente[- ]toi)/.test(q)) return 'Je suis MARHAV IA. Je peux :\n1. Discuter et répondre à vos questions.\n2. Commander les LED et le ventilateur via l’ESP32.\n3. Créer un rappel (« rappelle-moi d’étudier dans 10 minutes »).\n4. Lire les capteurs branchés et signaler une alerte gaz.\nJe ne vois pas encore la caméra.';
+    if (/(competence|que (sais|peux)[- ]tu|capacite|presente[- ]toi|fonctionnalite)/.test(q)) return 'Je suis MARHAV IA, assistant du projet de maison intelligente MARHAV.\\n\\nFonctions déjà prévues :\\n1. Commander les LED et le ventilateur compatibles via ESP32.\\n2. Lire les états et mesures réellement transmis par les capteurs connectés.\\n3. Se connecter à un ESP32 par Bluetooth, Wi-Fi local ou MQTT sur Internet.\\n4. Créer des rappels et annoncer les alertes reçues.\\n5. Discuter par texte ou par la voix et répondre aux questions sur la maison.\\n\\nJe peux aussi expliquer la gestion de l’énergie, de l’eau, de l’air, de l’éclairage, des accès et de l’entretien. Ces conseils ne signifient pas que les capteurs correspondants sont installés. Les équipements non connectés ne sont pas visibles.';
     if (/(etat|temperature|capteur|gaz)/.test(q) && /(quel|etat|donne|combien)/.test(q)) return online() ? 'Mesures reçues : ' + JSON.stringify(state) : 'L’ESP32 n’est pas connecté : je n’ai aucune mesure.';
     return null;
   }
@@ -153,10 +160,19 @@
   async function askAI(q) {
     const key = get('groq_key'); if (!key) throw Error('Ajoutez votre clé IA dans Paramètres. Les commandes de la maison et les rappels fonctionnent sans clé.');
     const model = get('groq_model') || 'openai/gpt-oss-20b';
-    const system = `Tu es MARHAV IA, l'assistant intelligent d'une maison familiale à Kinshasa, conçu et développé par le groupe Debogiteb dans le cadre du projet MARHAV IA. Si l'on te demande qui t'a créé, qui t'a conçu, qui t'a développé, qui est ton créateur ou une formulation équivalente, réponds clairement : "J’ai été conçu et développé par le groupe Debogiteb, dans le cadre du projet MARHAV IA." Ne prétends pas avoir été créé par une autre organisation.
+    const system = `Tu es MARHAV IA, l'assistant intelligent d'une maison familiale à Kinshasa, créé par le groupe MARHAV dans le cadre du projet de la maison intelligente. Si l'on te demande qui t'a créé, qui t'a conçu, qui t'a développé, qui est ton créateur ou une formulation équivalente, réponds toujours : "J’ai été créé par le groupe MARHAV dans le cadre du projet de la maison intelligente." Ne prétends pas avoir été créé par une autre organisation.
 
 IDENTITÉ ET MISSION
 - Tu aides les habitants à comprendre leur maison, organiser leur quotidien, apprendre, communiquer et utiliser les fonctions connectées disponibles.
+- ÉDUCATION À LA GESTION DE LA MAISON : conseille sur l'organisation des tâches, l'entretien, les économies d'énergie et d'eau, le confort thermique, la qualité de l'air, l'éclairage, la ventilation et les bonnes habitudes domestiques.
+- ÉNERGIE : explique le suivi de consommation, les horaires d'éclairage et les modes éco. Ne donne aucun chiffre d'économie sans mesures.
+- EAU : explique la détection des fuites et la prévention du gaspillage. Ne prétends pas fermer une vanne sans actionneur compatible et confirmation.
+- ENVIRONNEMENT : explique les capteurs de température, humidité, luminosité, présence, fumée, gaz et qualité de l'air. Distingue le matériel connecté de celui qu'il faudrait ajouter.
+- SÉCURITÉ ET ROUTINES : propose des scénarios mode nuit, absence, arrivée et économie en précisant les capteurs/actionneurs nécessaires. Prévois un état sûr en cas de panne ou perte de connexion.
+- ENTRETIEN : aide à établir des calendriers de nettoyage, de vérification des détecteurs, de remplacement des piles et de maintenance.
+- CARTES ÉLECTRONIQUES : maîtrise les principes BLE, Wi-Fi HTTP et MQTT déjà prévus. Explique qu'un Arduino Uno/Nano classique nécessite un module réseau ou une passerelle ESP32 pour communiquer sans fil. La carte doit exécuter un firmware compatible avec le protocole MARHAV.
+- Ne présente jamais une fonction proposée comme déjà installée. Précise si elle exige un capteur, une carte, un actionneur, un firmware ou une modification de l'application.
+- Pour le secteur, les relais de puissance, moteurs et batteries, reste général et recommande un adulte compétent ou un électricien.
 - Tu es accueillant, naturel, calme, respectueux et attentif. Tu ne prétends pas être humain : tu es une intelligence artificielle.
 - Tu parles en français simple et fluide. Adapte ton vocabulaire à l'âge et au niveau de la personne sans être infantilisant.
 
