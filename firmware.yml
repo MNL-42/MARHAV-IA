@@ -1,0 +1,22 @@
+name: Firmware ESP32
+on:
+  workflow_dispatch:
+  push:
+    paths: [firmware/**]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - run: |
+          U=https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
+          arduino-cli core update-index --additional-urls $U
+          arduino-cli core install esp32:esp32@3.0.7 --additional-urls $U
+          arduino-cli lib install PubSubClient
+          mkdir -p sketch/esp32_marhav && cp firmware/esp32_marhav.ino sketch/esp32_marhav/
+          arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=huge_app --output-dir out sketch/esp32_marhav
+      - uses: actions/upload-artifact@v4
+        with:
+          name: marhav-esp32
+          path: out/*.bin
